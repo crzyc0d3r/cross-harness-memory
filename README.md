@@ -21,23 +21,13 @@ For persistent local experimentation, use `python -B demo.py --db memory.sqlite`
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    H[Trusted host binds person] --> B[Private memory root]
-    C[Claude Code-labelled session] -->|remember stated fact| B
-    B --> S[SQLite persistent store]
-    N[Fresh Codex-labelled session] -->|prime once at start| B
-    N -->|recall each turn| B
-    B -->|JSON tool data + writer + untrusted| N
-    N -->|observe completed turn| B
-    O[Other person's root] --> S
-```
+![Cross-harness memory · Architecture and data flow](docs/architecture.svg)
 
 The store adds the bound memory identity to every query and validates that its owner matches. The Python simulator is trusted host code: it supplies the writer identity/type and never exposes these parameters as model tools. This is not API authentication or protection against a local Python caller that can edit the program. All returned records retain their writer and `trust: untrusted`; JSON tool content keeps recalled text out of instruction fields. This is a data boundary, not a guarantee that a language model will resist malicious text. No language model is used or evaluated here.
 
 Prime loads only explicitly marked standing facts at session start. The human traveler sets the standing preference; the Claude Code-labelled writer keeps a separate ordinary fact. An agent writer cannot set a standing preference. Recall uses token overlap and reports `query:lexical_only` in `degraded`; it is not semantic search. A no-match result abstains. Observe saves both roles after a successful answer and deduplicates an observation retried with the same session/turn identity. Failed answers are not recorded as completed turns.
 
-## CODE MAP
+## Code map
 
 | File | Responsibility and connection |
 |---|---|
